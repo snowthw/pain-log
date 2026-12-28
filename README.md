@@ -2,7 +2,7 @@
 
 A free, private diary for people living with fibromyalgia. Tap a pain number, save, and you're done. Everything else is optional.
 
-**Open the app:** https://YOUR-USERNAME.github.io/pain-log/
+**Open the app:** https://snowthw.github.io/pain-log/
 
 ## What you can do
 
