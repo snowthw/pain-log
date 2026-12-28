@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pain and symptom log</title>
+<meta name="description" content="A free, private pain and symptom diary for fibromyalgia. Entries stay on your own device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';font-src 'self';img-src 'self' data:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#dccff7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2d1f4a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Pain log">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121f);--ink:light-dark(#000,#f5f0ff);--top:light-dark(#dccff7,#2d1f4a);--soft:light-dark(#f3eefc,#251c35);--line:light-dark(#8d80a6,#7d6f98);--skin:light-dark(#d5c8ee,#4a3b68);--hot:#ff7a5c;--go:light-dark(#4b1f8c,#cdb6ff);--goink:light-dark(#fff,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,6vw,42px);line-height:1.05;font-weight:800}h2{font-size:22px;line-height:1.2;font-weight:800}h3{font-size:17px;font-weight:600}
+button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+[aria-pressed=true]{background:var(--hot);color:#000;border-color:#000;font-weight:600}
+.band{padding:24px max(16px,calc((100% - 1000px)/2))}.stackd{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+.main{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--top)}#scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#scale button{min-height:54px;padding:0;font-weight:800;font-size:20px;border:0}#scale button:first-child{grid-column:span 2}
+#scale button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-1px;box-shadow:inset 0 0 0 3px var(--bg)}
+@media(min-width:700px){#scale{grid-template-columns:repeat(12,minmax(0,1fr))}}
+</style>
+<header class="band stackd"><h1>Pain and symptom log</h1><p id="mode">How much pain are you in? Tap a number and save. The rest is optional.</p>
+<div id="scale" role="group" aria-label="Pain from 0 to 10"></div>
+<div class="row" style="justify-content:space-between"><span>0 is no pain</span><span>10 is the worst pain imaginable</span></div></header>
+<style>
+#form{display:grid;gap:32px 48px}@media(min-width:820px){#form{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+#map{width:100%;max-width:440px;display:block;margin:auto;touch-action:manipulation}#map .r{fill:var(--skin);stroke:var(--skin);stroke-width:3;stroke-linejoin:round;cursor:pointer}#map .n{fill:var(--skin);opacity:.5}#map .r[aria-pressed=true]{fill:var(--hot);stroke:var(--hot)}#map .j{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;cursor:pointer}#map .j[aria-pressed=true]{fill:var(--hot);stroke:#000}#map:not(.joints) .j{pointer-events:none}#map:not(.joints) .j[aria-pressed=false]{display:none}#map.joints .r{pointer-events:none}#map text{fill:var(--ink);font-size:12px;text-anchor:middle}
+.lev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.lev button{padding:8px 2px;font-size:15px}
+textarea,input[type=datetime-local]{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
+#bar{position:sticky;bottom:0;z-index:2;background:var(--soft);border-top:1px solid var(--line);padding-block:10px}#bar .main{flex:1;min-height:52px;font-size:18px}#msg{width:100%}
+</style>
+<section class="band" id="form">
+<div class="stackd" style="align-content:start"><h2>Where does it hurt?</h2><div class="row" role="group" aria-label="Body map view"><button type="button" id="vm">Muscle areas</button><button type="button" id="vj">Joints</button></div><svg id="map" viewBox="0 0 290 354" role="group" aria-label="Body map"></svg>
+<div class="row" id="areas"></div><div class="row"><button id="same" type="button">Same areas as last time</button><button id="clearA" type="button">Clear areas</button></div></div>
+<div class="stackd" style="gap:24px;align-content:start"><div class="stackd"><h2>How are you doing?</h2><div id="levels" class="stackd"></div></div>
+<div class="stackd"><h3>Other symptoms</h3><div class="row" id="c-sym"></div></div>
+<div class="stackd"><h3>Possible triggers</h3><div class="row" id="c-trig"></div></div>
+<div class="stackd"><h3>What you tried</h3><div class="row" id="c-help"></div></div>
+<div class="stackd"><h3>Hours slept last night</h3><div class="row"><button type="button" id="sl-" aria-label="Less sleep">−</button><strong id="slv" style="min-width:90px;text-align:center"></strong><button type="button" id="sl+" aria-label="More sleep">+</button><button type="button" id="slx">Clear</button></div></div>
+<div class="stackd"><label for="note"><h3>Note</h3></label><textarea id="note" rows="2" maxlength="2000" placeholder="Medicine and dose, activity, anything unusual"></textarea></div>
+<div class="stackd"><h3>When</h3><div class="row"><button type="button" id="now">Now</button><button type="button" id="pick">Another time</button></div><input type="datetime-local" id="when" aria-label="Date and time" hidden></div></div>
+</section>
+<div id="bar" class="band"><div class="row"><span id="msg" role="status" hidden></span><button class="main" id="save" type="button">Save entry</button><button id="undo" type="button" hidden>Undo</button><button id="cancel" type="button" hidden>Cancel</button></div></div>
+<style>
+#look{background:var(--soft)}#chart{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:2px solid var(--ink)}#chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}#chart i{display:block;border-radius:4px 4px 0 0;border:1px solid var(--line);border-bottom:0}
+#figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#figs b{display:block;font-size:32px;line-height:1.1;font-weight:800}
+.two{display:grid;gap:24px}@media(min-width:700px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.hb{display:grid;grid-template-columns:minmax(0,10em) 1fr 3.5em;gap:8px;align-items:center;margin-top:6px}.hb i{display:block;height:14px;background:var(--hot);border-radius:4px}
+</style>
+<section class="band stackd" id="look"><h2>Your pattern</h2><div class="row" id="span"></div>
+<p id="none">Nothing logged in this period yet. Your daily average pain will show here after your first entry.</p>
+<div id="stats" class="stackd" style="gap:24px" hidden><div id="figs"></div><div><h3>Average pain per day</h3><div id="chart" role="img"></div><div class="row" style="justify-content:space-between"><span id="d0"></span><span>Today</span></div></div>
+<div class="two"><div><h3>Sorest areas and joints</h3><div id="topA"></div></div><div><h3>Symptoms and triggers</h3><div id="topS"></div></div></div>
+<div class="row"><button id="copy" type="button" class="main">Copy summary for my doctor</button><button id="csv" type="button">Download spreadsheet (CSV)</button></div><textarea id="sumtext" rows="9" readonly aria-label="Summary text" hidden></textarea></div></section>
+<style>
+#list article{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--line)}#list .p{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px}#list p{overflow-wrap:anywhere}
+</style>
+<section class="band stackd"><h2>Past entries</h2><p id="state" role="status"></p><div id="list"></div><button id="more" type="button" hidden>Show older entries</button>
+<p>This log is a record to share with your doctor. It doesn't diagnose anything. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.</p></section>
+<section class="band" style="background:var(--soft)"><div class="two">
+<div class="stackd" style="align-content:start"><h2>Keep your entries safe</h2><p>Your entries are only on this device. They can be lost if you clear your browser data, delete the app or change phones, so save a backup now and then.</p><p id="bk"></p>
+<div class="row"><button type="button" id="backup" class="main">Save a backup</button><button type="button" id="restore">Restore a backup</button><button type="button" id="wipe">Delete everything</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div class="stackd" style="align-content:start"><div id="inst" class="stackd"><h2>Add it to your Home Screen</h2><p id="how">On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Add to Home screen or Install app. Then log from the app you added: on iPhone it keeps its own entries, separate from Safari.</p><button type="button" id="install" class="main" hidden>Install the app</button></div>
+<h2>Your privacy</h2><p>There is no account, no advertising and no tracking. What you log is never sent to the person who shared this page or to anyone else. It leaves this device only when you copy, download or share it yourself. The company that hosts this page can see ordinary visit details, such as your IP address, but not your entries.</p><p>Anyone who can unlock this device can open the log. Backup and spreadsheet files are not encrypted.</p></div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const RAMP=['#f1ecfb','#e6dcf8','#d9c9f4','#c9b3ee','#b89ce7','#a685df','#7d50c7','#7040bb','#5f2fa8','#4b1f8c','#38126e'],col0=n=>`background:${RAMP[n]};color:${n<6?'#000':'#fff'}`;
+const LEV=[['fatigue','Fatigue'],['unrefreshed','Woke up unrefreshed'],['fog','Brain fog']],LN=['None','Mild','Medium','Severe'];
+const CH={sym:['Stiffness','Headache','Stomach or bowel','Tender to touch','Tingling or numbness','Light or noise sensitive','Dizziness','Low mood','Anxiety'],trig:['Stress','Poor sleep','Overdid it','Sat or stood too long','Weather change','Cold','Illness','Period','Travel'],help:['Usual medicine','Extra medicine','Rest','Heat','Stretching','Walk or exercise','Bath','Breathing or relaxation']};
+const NAME={neck:'Neck',chest:'Chest',belly:'Abdomen',uback:'Upper back',lback:'Lower back'};
+for(const [k,n] of [['jaw','jaw'],['sh','shoulder'],['ua','upper arm'],['la','lower arm'],['hip','hip'],['ul','upper leg'],['ll','lower leg']])for(const [s,t] of [['L','Left'],['R','Right']])NAME[k+s]=t+' '+n;
+const JN={jsh:['shoulder joint',36,82,9],jel:['elbow',46,140,9],jwr:['wrist',55,180,9],jha:['hand or fingers',58,201,9],jhi:['hip joint',18,174,10],jkn:['knee',16,252,10],jan:['ankle',16,305,9],jfo:['foot or toes',18,326,9]};
+for(const k in JN)for(const [s,t] of [['L','Left'],['R','Right']])NAME[k+s]=t+' '+JN[k][0];
+const isJ=a=>a.slice(0,-1) in JN;let joints=false;
+const blank=()=>({pain:null,areas:[],fatigue:null,unrefreshed:null,fog:null,sym:[],trig:[],help:[],sleep:null,note:'',when:'',edit:null,at0:null});
+let S=blank(),span=14,shown=20,undone=null,msgT=0,mem={},broken=false;
+const KEY='painlog-entries';
+const read=()=>{if(broken)return mem;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return mem=o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return mem}};
+const write=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));mem=o;return true}catch{return false}};
+const arr=x=>Array.isArray(x)?x.map(String):[],lv=x=>[0,1,2,3].includes(x)?x:null;
+const clean=(id,d)=>({id,at:Number(d.at)||0,pain:Math.max(0,Math.min(10,Math.round(Number(d.pain)||0))),areas:arr(d.areas).filter(a=>NAME[a]),fatigue:lv(d.fatigue),unrefreshed:lv(d.unrefreshed),fog:lv(d.fog),sym:arr(d.sym),trig:arr(d.trig),help:arr(d.help),sleep:typeof d.sleep==='number'?d.sleep:null,note:String(d.note||'')});
+const all=()=>{const o=read();return Object.keys(o).filter(k=>o[k]&&typeof o[k]==='object').map(k=>clean(k,o[k])).sort((a,b)=>b.at-a.at)};
+const p2=n=>String(n).padStart(2,'0'),day=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},loc=t=>{const d=new Date(t);return day(t)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+const nice=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const say=(t,u)=>{$('msg').textContent=t;$('msg').hidden=!t;$('undo').hidden=!u;clearTimeout(msgT);if(t)msgT=setTimeout(()=>say(''),u?10000:6000)};
+
+// Body map: polygons as offsets from the centre line; mirrored by side
+const HALF={sh:[[11,68],[30,71],[43,92],[28,95],[13,78]],ua:[[29,99],[45,96],[52,135],[37,139]],la:[[38,143],[53,139],[60,184],[48,187]],hip:[[2,168],[25,168],[29,192],[2,192]],ul:[[2,196],[29,196],[25,250],[7,250]],ll:[[7,254],[25,254],[21,311],[10,311]]};
+const MID={neck:[[-9,56],[9,56],[9,66],[-9,66]],chest:[[-9,81],[9,81],[24,99],[23,125],[-23,125],[-24,99]],belly:[[-22,129],[22,129],[25,164],[-25,164]]};
+const poly=(id,pts,cx,s)=>`<polygon class="r" data-a="${id}" role="button" tabindex="0" aria-label="${NAME[id]}" points="${pts.map(([x,y])=>(cx+s*x)+','+y).join(' ')}"/>`;
+const fig=(cx,back)=>{let h=`<ellipse class="n" cx="${cx}" cy="29" rx="19" ry="24"/>`;
+for(const s of[-1,1]){const side=(s<0)===!back?'R':'L';h+=`<circle class="n" cx="${cx+s*56}" cy="199" r="8"/><ellipse class="n" cx="${cx+s*16}" cy="323" rx="10" ry="7"/><text x="${cx+s*56}" y="70">${side==='L'?'Left':'Right'}</text>`;if(!back)h+=poly('jaw'+side,[[2,35],[17,35],[14,46],[2,52]],cx,s);for(const k in HALF)h+=poly(k+side,HALF[k],cx,s)}
+h+=poly('neck',MID.neck,cx,1)+poly(back?'uback':'chest',MID.chest,cx,1)+poly(back?'lback':'belly',MID.belly,cx,1);for(const s of[-1,1]){const side=(s<0)===!back?'R':'L';for(const k in JN){const [,x,y,q]=JN[k];h+=`<circle class="j" data-a="${k+side}" role="button" tabindex="0" aria-label="${NAME[k+side]}" cx="${cx+s*x}" cy="${y}" r="${q}"/>`}}return h+`<text x="${cx}" y="350">${back?'Back':'Front'}</text>`};
+$('map').innerHTML=fig(72,false)+fig(218,true);
+$('scale').innerHTML=RAMP.map((c,i)=>`<button type="button" id="pain${i}" data-p="${i}" style="${col0(i)}">${i}</button>`).join('');
+$('levels').innerHTML=LEV.map(([k,n])=>`<div role="group" aria-label="${n}"><h3>${n}</h3><div class="lev">${LN.map((t,i)=>`<button type="button" data-k="${k}" data-v="${i}">${t}</button>`).join('')}</div></div>`).join('');
+for(const k in CH)$('c-'+k).innerHTML=CH[k].map(t=>`<button type="button" data-c="${k}" data-t="${t}">${t}</button>`).join('');
+$('span').innerHTML=[[7,'7 days'],[14,'14 days'],[30,'30 days'],[90,'90 days']].map(([n,t])=>`<button type="button" data-s="${n}">${t}</button>`).join('');
+
+const press=(e,on)=>e.setAttribute('aria-pressed',on);
+const form=()=>{
+ document.querySelectorAll('[data-p]').forEach(e=>press(e,S.pain===+e.dataset.p));
+ document.querySelectorAll('[data-a]').forEach(e=>{press(e,S.areas.includes(e.dataset.a));e.setAttribute('tabindex',isJ(e.dataset.a)===joints?0:-1)});
+ $('map').classList.toggle('joints',joints);press($('vm'),!joints);press($('vj'),joints);
+ document.querySelectorAll('[data-k]').forEach(e=>press(e,S[e.dataset.k]===+e.dataset.v));
+ document.querySelectorAll('[data-c]').forEach(e=>press(e,S[e.dataset.c].includes(e.dataset.t)));
+ $('areas').textContent=S.areas.length?S.areas.map(a=>NAME[a]).join(', '):joints?'Tap the sore joints. Tap again to remove.':'Tap the sore spots. Tap again to remove.';
+ $('clearA').hidden=!S.areas.length;$('slv').textContent=S.sleep==null?'Not set':S.sleep+' h';
+ if($('note').value!==S.note)$('note').value=S.note;if($('when').value!==S.when)$('when').value=S.when;
+ $('when').hidden=!S.when;press($('now'),!S.when);press($('pick'),!!S.when);
+ $('save').textContent=S.edit?'Save changes':'Save entry';$('cancel').hidden=!S.edit;
+ $('mode').textContent=S.edit?'You are editing the entry from '+nice(S.at0)+'.':'How much pain are you in? Tap a number and save. The rest is optional.'};
+const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+const hist=()=>{const L=all();$('same').hidden=!L.some(e=>e.areas.length);
+ $('state').textContent=broken?'This browser is blocking storage, so nothing can be saved. Turn off private browsing or allow site data, then reopen the page.':L.length?'':'No entries yet. Your first one will appear here.';$('state').hidden=!$('state').textContent;bk(L);
+ $('list').innerHTML=L.slice(0,shown).map(e=>{const bits=[...LEV.filter(([k])=>e[k]>0).map(([k,n])=>n+': '+LN[e[k]].toLowerCase()),...e.sym];if(e.sleep!=null)bits.push('Slept '+e.sleep+' h');
+ return `<article><div class="p" style="${col0(e.pain)}">${e.pain}</div><div><h3>${esc(nice(e.at))}</h3>${e.areas.length?`<p>${e.areas.map(a=>NAME[a]).join(', ')}</p>`:''}${bits.length?`<p>${esc(bits.join(', '))}</p>`:''}${e.trig.length?`<p>Triggers: ${esc(e.trig.join(', '))}</p>`:''}${e.help.length?`<p>Tried: ${esc(e.help.join(', '))}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}<div class="row" style="margin-top:8px"><button type="button" data-ed="${esc(e.id)}">Edit</button><button type="button" data-del="${esc(e.id)}">Delete</button></div></div></article>`}).join('');
+ $('more').hidden=L.length<=shown;stats(L)};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,cnt=(L,f)=>{const m={};L.forEach(e=>f(e).forEach(k=>m[k]=(m[k]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const start=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-span+1).getTime()};
+const sel=()=>all().filter(e=>e.at>=start()),symOf=e=>[...LEV.filter(([k])=>e[k]>0).map(x=>x[1]),...e.sym],r1=n=>Math.round(n*10)/10;
+const bars=(R,n)=>R.length?R.slice(0,6).map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/n*100}%"></i><span>${v} of ${n}</span></div>`).join(''):'<p>None marked.</p>';
+const stats=()=>{document.querySelectorAll('[data-s]').forEach(e=>press(e,span===+e.dataset.s));const L=sel();$('none').hidden=!!L.length;$('stats').hidden=!L.length;if(!L.length)return;
+ const by={};L.forEach(e=>(by[day(e.at)]??=[]).push(e.pain));
+ $('figs').innerHTML=[[r1(avg(L.map(e=>e.pain))),'average pain'],[Math.max(...L.map(e=>e.pain)),'worst pain'],[Object.keys(by).length,'days logged']].map(([b,t])=>`<div><b>${b}</b>${t}</div>`).join('');
+ const d=new Date(start());let h='';$('d0').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ for(let i=0;i<span;i++){const a=by[day(d.getTime())];if(a){const v=avg(a);h+=`<div>${span<=14?r1(v):''}<i style="height:${Math.max(2,v*8.5)}%;background:${RAMP[Math.round(v)]}"></i></div>`}else h+='<div></div>';d.setDate(d.getDate()+1)}
+ $('chart').innerHTML=h;$('chart').style.gap=span>30?'1px':'3px';$('chart').setAttribute('aria-label','Average pain per day: '+Object.entries(by).sort().map(([k,a])=>k+' '+r1(avg(a))).join(', '));
+ $('topA').innerHTML=bars(cnt(L,e=>e.areas.map(a=>NAME[a])),L.length);$('topS').innerHTML=bars(cnt(L,e=>[...symOf(e),...e.trig.map(t=>'Trigger: '+t)]),L.length)};
+const draw=()=>{form();hist()};
+
+const put=(id,v,ok,undo)=>{const o={...read()};if(v.del)delete o[id];else o[id]=v;
+ if(!write(o)){say('Not saved. This browser is blocking storage or is full.');return false}
+ hist();say(ok+'.',undo);return true};
+const body=e=>{const {id,...b}=e;return b};
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-a]'),d=b?.dataset;
+ if(!b||!d)return;
+ if(d.p!=null)S.pain=S.pain===+d.p?null:+d.p;else if(d.a)S.areas=tog(S.areas,d.a);else if(d.k)S[d.k]=S[d.k]===+d.v?null:+d.v;else if(d.c)S[d.c]=tog(S[d.c],d.t);
+ else if(d.s){span=+d.s;$('sumtext').hidden=true;try{localStorage.setItem('painlog-span',span)}catch{}return stats()}
+ else if(d.ed){const e=all().find(x=>x.id===d.ed);if(!e)return;S={...blank(),...body(e),when:loc(e.at),edit:e.id,at0:e.at};delete S.at;say('');form();return scrollTo(0,0)}
+ else if(d.del){const e=all().find(x=>x.id===d.del);if(!e)return;undone=e;if(put(e.id,{del:true},'Deleted',true)&&S.edit===e.id){S=blank();form()}return}
+ else return;form()});
+$('map').addEventListener('click',ev=>{if(ev.target.closest('[data-a]'))return;let best=null,bd=26;document.querySelectorAll('#map [data-a]').forEach(e=>{if(isJ(e.dataset.a)!==joints)return;const r=e.getBoundingClientRect(),x=Math.max(r.left-ev.clientX,0,ev.clientX-r.right),y=Math.max(r.top-ev.clientY,0,ev.clientY-r.bottom),q=Math.hypot(x,y);if(q<bd){bd=q;best=e}});if(best){S.areas=tog(S.areas,best.dataset.a);form()}});
+$('map').addEventListener('keydown',ev=>{const a=ev.target.dataset?.a;if(a&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();S.areas=tog(S.areas,a);form()}});
+$('same').onclick=()=>{const e=all().find(x=>x.areas.length&&x.id!==S.edit);if(e)S.areas=[...e.areas];form()};
+$('vm').onclick=()=>{joints=false;form()};$('vj').onclick=()=>{joints=true;form()};
+$('clearA').onclick=()=>{S.areas=[];form()};
+const sl=n=>{S.sleep=S.sleep==null?7:Math.max(0,Math.min(24,S.sleep+n));form()};
+$('sl-').onclick=()=>sl(-.5);$('sl+').onclick=()=>sl(.5);$('slx').onclick=()=>{S.sleep=null;form()};
+$('note').oninput=e=>S.note=e.target.value;$('when').oninput=e=>{if(e.target.value)S.when=e.target.value};
+$('now').onclick=()=>{S.when='';form()};$('pick').onclick=()=>{S.when=S.when||loc(Date.now());form()};
+$('cancel').onclick=()=>{S=blank();form()};
+$('save').onclick=()=>{if(S.pain==null){say('Tap a pain number first, from 0 to 10.');$('scale').scrollIntoView({block:'center'});return}
+ let at=S.when?new Date(S.when).getTime():Date.now();if(S.edit&&S.when===loc(S.at0))at=S.at0;
+ if(!(at>0)||at>Date.now()+60000){say('That time is in the future. Pick an earlier one.');return}
+ const {when,edit,at0,...rest}=S,id=edit||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ if(put(id,{...rest,note:rest.note.trim(),at},edit?'Changes saved':'Entry saved')){S=blank();form();navigator.storage?.persist?.().catch(()=>{})}};
+$('undo').onclick=()=>{if(undone){const e=undone;undone=null;put(e.id,body(e),'Entry restored')}};
+$('more').onclick=()=>{shown+=30;hist()};
+const summary=()=>{const L=sel(),n=L.length,by=new Set(L.map(e=>day(e.at))).size,t=(R)=>R.slice(0,8).map(([k,v])=>`${k} (${v} of ${n})`).join(', ')||'none marked',sl=L.filter(e=>e.sleep!=null).map(e=>e.sleep);
+ return [`Pain and symptom log: ${day(start())} to ${day(Date.now())}`,`${n} entries on ${by} of ${span} days`,`Pain 0 to 10: average ${r1(avg(L.map(e=>e.pain)))}, lowest ${Math.min(...L.map(e=>e.pain))}, highest ${Math.max(...L.map(e=>e.pain))}`,
+ `Areas: ${t(cnt(L,e=>e.areas.filter(a=>!isJ(a)).map(a=>NAME[a])))}`,`Joints: ${t(cnt(L,e=>e.areas.filter(isJ).map(a=>NAME[a])))}`,...LEV.map(([k,nm])=>{const v=L.filter(e=>e[k]!=null);return `${nm}: ${v.length?LN.map((x,i)=>`${x.toLowerCase()} ${v.filter(e=>e[k]===i).length}`).join(', '):'not rated'}`}),
+ `Other symptoms: ${t(cnt(L,e=>e.sym))}`,`Possible triggers: ${t(cnt(L,e=>e.trig))}`,`Tried: ${t(cnt(L,e=>e.help))}`,sl.length?`Average sleep: ${r1(avg(sl))} hours`:'Sleep: not recorded'].join('\n')};
+$('copy').onclick=async()=>{const t=summary();$('sumtext').value=t;$('sumtext').hidden=false;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('sumtext').focus();$('sumtext').select();$('copy').textContent='Select the text below to copy'}setTimeout(()=>$('copy').textContent='Copy summary for my doctor',3000)};
+$('csv').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['Date','Time','Pain','Areas',...LEV.map(x=>x[1]),'Symptoms','Triggers','Tried','Sleep hours','Note'],...sel().reverse().map(e=>[day(e.at),loc(e.at).slice(11),e.pain,e.areas.map(a=>NAME[a]).join('; '),...LEV.map(([k])=>e[k]==null?'':LN[e[k]]),e.sym.join('; '),e.trig.join('; '),e.help.join('; '),e.sleep,e.note])];
+ await give('pain-log.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')};
+
+// Files: the phone's share sheet where there is one, otherwise a download
+const give=async(name,text,type)=>{const f=new File([text],name,{type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true};
+const bk=L=>{let t=0;try{t=+localStorage.getItem('painlog-backup')||0}catch{}$('bk').textContent=!L.length?'':t?'Last backup: '+nice(t)+'.':'You have not saved a backup yet.'};
+$('backup').onclick=async()=>{const L=all();if(!L.length)return say('There is nothing to back up yet.');
+ if(await give('pain-log-backup-'+day(Date.now())+'.json',JSON.stringify({app:'pain-log',version:1,entries:Object.fromEntries(L.map(e=>[e.id,body(e)]))}),'application/json')){try{localStorage.setItem('painlog-backup',Date.now())}catch{}bk(L);say('Backup made. Check that you can find the file.')}};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d?.app!=='pain-log'||!d.entries||typeof d.entries!=='object')throw 0;
+ const o={...read()};let n=0;for(const [k,v] of Object.entries(d.entries)){if(!/^[\w-]{1,60}$/.test(k)||k==='__proto__'||Object.hasOwn(o,k)||!v||typeof v!=='object')continue;const e=clean(k,v);if(!(e.at>0&&e.at<8e15))continue;o[k]=body(e);n++}
+ if(!write(o))return say('Not restored. This browser is blocking storage or is full.');hist();say(n?n+(n===1?' entry':' entries')+' restored.':'Everything in that backup is already here.')}
+ catch{say('That file is not a pain log backup.')}};
+let armed=0;$('wipe').onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;$('wipe').textContent='Delete everything'},6000);$('wipe').textContent='Tap again to delete all entries';return}
+ clearTimeout(armed);armed=0;$('wipe').textContent='Delete everything';if(write({})){undone=null;S=blank();try{localStorage.removeItem('painlog-backup')}catch{}draw();say('All entries deleted.')}else say('Could not delete the entries.')};
+let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').hidden=true};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('inst').hidden=true;
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null)hist()});
+try{localStorage.setItem('painlog-test','1');localStorage.removeItem('painlog-test')}catch{broken=true}
+try{const n=+localStorage.getItem('painlog-span');if([7,14,30,90].includes(n))span=n}catch{}
+draw();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
