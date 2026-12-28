@@ -1,2 +1,38 @@
-# pain-log
-A free, private pain and symptom diary for people with fibromyalgia. Tap to log pain, sore muscles, joints, fatigue and sleep. Works offline, needs no account, and keeps entries on your own device.
+# Pain and symptom log
+
+A free, private diary for people living with fibromyalgia. Tap a pain number, save, and you're done. Everything else is optional.
+
+**Open the app:** https://YOUR-USERNAME.github.io/pain-log/
+
+## What you can do
+
+- Rate your pain from 0 to 10
+- Mark sore muscle areas and joints on a front and back body map
+- Record fatigue, unrefreshing sleep, brain fog and other symptoms
+- Note possible triggers, what you tried and how long you slept
+- See your pattern over 7, 14, 30 or 90 days
+- Copy a summary for your doctor, or download a spreadsheet
+- Use it offline once it has loaded
+
+## Add it to your phone
+
+- **iPhone:** open the link in Safari, tap Share, then Add to Home Screen.
+- **Android:** open the link in your browser, then choose Add to Home screen or Install app from the menu.
+
+## Your privacy
+
+- No account, advertising or tracking.
+- Your entries stay on your own device. They are never sent to the person who made this page.
+- GitHub hosts the page and can see ordinary visit details, such as your IP address, but not your entries.
+
+Entries don't sync between devices. They can be lost if you clear your browser data or change phones, so use **Save a backup** now and then. Backup files are not encrypted.
+
+Please don't post your backup files or health details in this repository. Everything here is public.
+
+## Not medical advice
+
+This is a personal record to share with your doctor. It does not diagnose or treat any condition. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.
+
+## Credits
+
+Built with help from Claude. The Figtree typeface is used under the SIL Open Font License (see `figtree-license.txt`).
