@@ -22,13 +22,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[role=button]:fo
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--top)}#scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#scale button{min-height:54px;padding:0;font-weight:800;font-size:20px;border:0}#scale button:first-child{grid-column:span 2}
+header{background:var(--top)}details{background:var(--bg);border-radius:12px;padding:0 16px}summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}details[open]{padding-bottom:16px}a{color:inherit}dl{margin:0;display:grid;gap:12px}dl div{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:start}dt{border-radius:10px;text-align:center;font-weight:800;padding:8px 0}dd{margin:0;padding-top:6px}#scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#scale button{min-height:54px;padding:0;font-weight:800;font-size:20px;border:0}#scale button:first-child{grid-column:span 2}
 #scale button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-1px;box-shadow:inset 0 0 0 3px var(--bg)}
 @media(min-width:700px){#scale{grid-template-columns:repeat(12,minmax(0,1fr))}}
 </style>
 <header class="band stackd"><h1>Pain and symptom log</h1><p id="mode">How much pain are you in? Tap a number and save. The rest is optional.</p>
 <div id="scale" role="group" aria-label="Pain from 0 to 10"></div>
-<div class="row" style="justify-content:space-between"><span>0 is no pain</span><span>10 is the worst pain imaginable</span></div></header>
+<div class="row" style="justify-content:space-between"><span>0 is no pain</span><span>10 is the worst pain imaginable</span></div>
+<p id="mean" aria-live="polite" hidden></p>
+<details id="guide"><summary>What do the numbers mean?</summary><div class="stackd">
+<dl><div><dt style="background:#f1ecfb;color:#000">0</dt><dd><b>No pain</b></dd></div>
+<div><dt style="background:#c9b3ee;color:#000">1–3</dt><dd><b>Mild.</b> Nagging or annoying, but you can do most of what you planned.</dd></div>
+<div><dt style="background:#a685df;color:#000">4–6</dt><dd><b>Moderate.</b> Clearly gets in the way of daily tasks. You slow down, rest more or skip things.</dd></div>
+<div><dt style="background:#4b1f8c;color:#fff">7–10</dt><dd><b>Severe.</b> Stops you doing normal daily tasks. 10 is the worst pain you can imagine.</dd></div></dl>
+<p>There is no wrong answer. Choose the number that fits you right now, and try to judge it the same way each time. Your own ups and downs matter more than comparing with anyone else.</p>
+<p>This is a general pain scale, not one made only for fibromyalgia. Groups adapted from the <a href="https://webarchive.library.unt.edu/eot2008/20090113170717/http:/painconsortium.nih.gov/pain_scales/NumericRatingScale.pdf" target="_blank" rel="noopener">US National Institutes of Health scale</a>.</p></div></details></header>
 <style>
 #form{display:grid;gap:32px 48px}@media(min-width:820px){#form{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 #map{width:100%;max-width:440px;display:block;margin:auto;touch-action:manipulation}#map .r{fill:var(--skin);stroke:var(--skin);stroke-width:3;stroke-linejoin:round;cursor:pointer}#map .n{fill:var(--skin);opacity:.5}#map .r[aria-pressed=true]{fill:var(--hot);stroke:var(--hot)}#map .j{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;cursor:pointer}#map .j[aria-pressed=true]{fill:var(--hot);stroke:#000}#map:not(.joints) .j{pointer-events:none}#map:not(.joints) .j[aria-pressed=false]{display:none}#map.joints .r{pointer-events:none}#map text{fill:var(--ink);font-size:12px;text-anchor:middle}
@@ -64,7 +72,10 @@ textarea,input[type=datetime-local]{width:100%;border:1px solid var(--line);bord
 <section class="band stackd"><h2>Past entries</h2><p id="state" role="status"></p><div id="list"></div><button id="more" type="button" hidden>Show older entries</button>
 <p>This log is a record to share with your doctor. It doesn't diagnose anything. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.</p></section>
 <section class="band" style="background:var(--soft)"><div class="two">
-<div class="stackd" style="align-content:start"><h2>Keep your entries safe</h2><p>Your entries are only on this device. They can be lost if you clear your browser data, delete the app or change phones, so save a backup now and then.</p><p id="bk"></p>
+<div class="stackd" style="align-content:start"><h2>How doctors assess fibromyalgia</h2><p>One pain number can't show whether someone has fibromyalgia. Doctors often look at three things together:</p>
+<ul style="margin:0;padding-left:20px;display:grid;gap:8px"><li><b>How widespread the pain is.</b> They count painful areas out of 19. The muscle areas on this body map match those 19 areas. Joints are extra.</li><li><b>How severe other symptoms are.</b> They ask about fatigue, waking unrefreshed and trouble thinking clearly, plus headaches, lower belly pain and depression.</li><li><b>How long it has lasted.</b> Symptoms have usually been there for at least 3 months.</li></ul>
+<p>This log doesn't work out a score. Your doctor needs to consider other causes and your whole history. Based on the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10324920/table/T4" target="_blank" rel="noopener">2016 fibromyalgia criteria</a>.</p>
+<h2>Keep your entries safe</h2><p>Your entries are only on this device. They can be lost if you clear your browser data, delete the app or change phones, so save a backup now and then.</p><p id="bk"></p>
 <div class="row"><button type="button" id="backup" class="main">Save a backup</button><button type="button" id="restore">Restore a backup</button><button type="button" id="wipe">Delete everything</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div class="stackd" style="align-content:start"><div id="inst" class="stackd"><h2>Add it to your Home Screen</h2><p id="how">On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Add to Home screen or Install app. Then log from the app you added: on iPhone it keeps its own entries, separate from Safari.</p><button type="button" id="install" class="main" hidden>Install the app</button></div>
 <h2>Your privacy</h2><p>There is no account, no advertising and no tracking. What you log is never sent to the person who shared this page or to anyone else. It leaves this device only when you copy, download or share it yourself. The company that hosts this page can see ordinary visit details, such as your IP address, but not your entries.</p><p>Anyone who can unlock this device can open the log. Backup and spreadsheet files are not encrypted.</p><h2>Made by AI</h2><p>This website was designed and coded by Claude, an AI made by Anthropic, at the request of the person who shares it. Anthropic does not run, review or endorse it. No medical professional has reviewed it. It may contain mistakes, so check anything important with your doctor.</p></div></div></section>
@@ -112,7 +123,7 @@ const form=()=>{
  document.querySelectorAll('[data-k]').forEach(e=>press(e,S[e.dataset.k]===+e.dataset.v));
  document.querySelectorAll('[data-c]').forEach(e=>press(e,S[e.dataset.c].includes(e.dataset.t)));
  $('areas').textContent=S.areas.length?S.areas.map(a=>NAME[a]).join(', '):joints?'Tap the sore joints. Tap again to remove.':'Tap the sore spots. Tap again to remove.';
- $('clearA').hidden=!S.areas.length;$('slv').textContent=S.sleep==null?'Not set':S.sleep+' h';
+ $('clearA').hidden=!S.areas.length;const m=S.pain==null?'':S.pain===0?'0: no pain':S.pain<4?S.pain+': mild, you can do most things':S.pain<7?S.pain+': moderate, it gets in the way of daily tasks':S.pain+': severe, it stops normal daily tasks';if($('mean').textContent!==m)$('mean').textContent=m;$('mean').hidden=!m;$('slv').textContent=S.sleep==null?'Not set':S.sleep+' h';
  if($('note').value!==S.note)$('note').value=S.note;if($('when').value!==S.when)$('when').value=S.when;
  $('when').hidden=!S.when;press($('now'),!S.when);press($('pick'),!!S.when);
  $('save').textContent=S.edit?'Save changes':'Save entry';$('cancel').hidden=!S.edit;
