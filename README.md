@@ -6,11 +6,12 @@ A free, private diary for people living with fibromyalgia. Tap a pain number, sa
 
 ## What you can do
 
-- Rate your pain from 0 to 10
+- Rate your pain from 0 to 10, with a plain guide to what the numbers mean
 - Mark sore muscle areas and joints on a front and back body map
 - Record fatigue, unrefreshing sleep, brain fog and other symptoms
 - Note possible triggers, what you tried and how long you slept
-- See your pattern over 7, 14, 30 or 90 days
+- See your pattern over 7, 14, 30 or 90 days, with a daily pain chart
+- See where it hurts most often on a coloured body map
 - Copy a summary for your doctor, or download a spreadsheet
 - Use it offline once it has loaded
 
@@ -31,11 +32,16 @@ Please don't post your backup files or health details in this repository. Everyt
 
 ## Not medical advice
 
-This is a personal record to share with your doctor. It does not diagnose or treat any condition. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.
+This is a personal record to share with your doctor. It does not diagnose or treat any condition, and it does not calculate a fibromyalgia score. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.
 
 ## Made by AI
 
 This website was designed and coded by Claude, an AI made by Anthropic, at the request of the repository owner. The text and images were also made with Claude. Anthropic does not run, review or endorse this project. No medical professional has reviewed it, and it may contain mistakes.
+
+## Sources
+
+- Pain number groups are adapted from the [US National Institutes of Health 0 to 10 scale](https://webarchive.library.unt.edu/eot2008/20090113170717/http:/painconsortium.nih.gov/pain_scales/NumericRatingScale.pdf).
+- The section on how doctors assess fibromyalgia, and the 19 muscle areas on the body map, are based on the [2016 fibromyalgia criteria](https://pmc.ncbi.nlm.nih.gov/articles/PMC10324920/table/T4).
 
 ## Credits
 

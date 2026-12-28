@@ -58,13 +58,13 @@ textarea,input[type=datetime-local]{width:100%;border:1px solid var(--line);bord
 <div id="bar" class="band"><div class="row"><span id="msg" role="status" hidden></span><button class="main" id="save" type="button">Save entry</button><button id="undo" type="button" hidden>Undo</button><button id="cancel" type="button" hidden>Cancel</button></div></div>
 <style>
 #look{background:var(--soft)}#chart{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:2px solid var(--ink)}#chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}#chart i{display:block;border-radius:4px 4px 0 0;border:1px solid var(--line);border-bottom:0}
-#figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#figs b{display:block;font-size:32px;line-height:1.1;font-weight:800}
+#heat{width:100%;max-width:440px;display:block;margin:auto}#heat .r{fill:var(--skin);stroke:var(--skin);stroke-width:3;stroke-linejoin:round;cursor:pointer}#heat .n{fill:var(--skin);opacity:.5}#heat .j{stroke:var(--ink);stroke-width:1.5;cursor:pointer}#heat text{fill:var(--ink);font-size:12px;text-anchor:middle}#heat [aria-pressed=true]{stroke:var(--ink);stroke-width:3}#heat :focus{outline:0}#heat :focus-visible{stroke:var(--go);stroke-width:4}#key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:13px;text-align:center}#key i{display:block;height:14px;border-radius:4px;border:1px solid var(--line)}#figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#figs b{display:block;font-size:32px;line-height:1.1;font-weight:800}
 .two{display:grid;gap:24px}@media(min-width:700px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.hb{display:grid;grid-template-columns:minmax(0,10em) 1fr 3.5em;gap:8px;align-items:center;margin-top:6px}.hb i{display:block;height:14px;background:var(--hot);border-radius:4px}
 </style>
 <section class="band stackd" id="look"><h2>Your pattern</h2><div class="row" id="span"></div>
 <p id="none">Nothing logged in this period yet. Your daily average pain will show here after your first entry.</p>
 <div id="stats" class="stackd" style="gap:24px" hidden><div id="figs"></div><div><h3>Average pain per day</h3><div id="chart" role="img"></div><div class="row" style="justify-content:space-between"><span id="d0"></span><span>Today</span></div></div>
-<div class="two"><div><h3>Sorest areas and joints</h3><div id="topA"></div></div><div><h3>Symptoms and triggers</h3><div id="topS"></div></div></div>
+<div class="two"><div class="stackd"><h3>Where it hurts most often</h3><svg id="heat" viewBox="0 0 290 354" role="group" aria-label="Body map of how often each place was marked"></svg><div id="key"></div><p id="hd" role="status"></p></div><div class="stackd" style="align-content:start"><div><h3>Most marked areas and joints</h3><div id="topA"></div></div><div><h3>Symptoms and triggers</h3><div id="topS"></div></div></div></div>
 <div class="row"><button id="copy" type="button" class="main">Copy summary for my doctor</button><button id="csv" type="button">Download spreadsheet (CSV)</button></div><textarea id="sumtext" rows="9" readonly aria-label="Summary text" hidden></textarea></div></section>
 <style>
 #list article{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--line)}#list .p{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px}#list p{overflow-wrap:anywhere}
@@ -110,6 +110,9 @@ const fig=(cx,back)=>{let h=`<ellipse class="n" cx="${cx}" cy="29" rx="19" ry="2
 for(const s of[-1,1]){const side=(s<0)===!back?'R':'L';h+=`<circle class="n" cx="${cx+s*56}" cy="199" r="8"/><ellipse class="n" cx="${cx+s*16}" cy="323" rx="10" ry="7"/><text x="${cx+s*56}" y="70">${side==='L'?'Left':'Right'}</text>`;if(!back)h+=poly('jaw'+side,[[2,35],[17,35],[14,46],[2,52]],cx,s);for(const k in HALF)h+=poly(k+side,HALF[k],cx,s)}
 h+=poly('neck',MID.neck,cx,1)+poly(back?'uback':'chest',MID.chest,cx,1)+poly(back?'lback':'belly',MID.belly,cx,1);for(const s of[-1,1]){const side=(s<0)===!back?'R':'L';for(const k in JN){const [,x,y,q]=JN[k];h+=`<circle class="j" data-a="${k+side}" role="button" tabindex="0" aria-label="${NAME[k+side]}" cx="${cx+s*x}" cy="${y}" r="${q}"/>`}}return h+`<text x="${cx}" y="350">${back?'Back':'Front'}</text>`};
 $('map').innerHTML=fig(72,false)+fig(218,true);
+$('heat').innerHTML=$('map').innerHTML.replaceAll('data-a=','data-h=');
+const HEAT=['#ffd0c4','#ff9d85','#ee5236','#a01f0a'];let hsel=null;
+$('key').innerHTML=[['var(--skin)','Never'],[HEAT[0],'Up to ¼'],[HEAT[1],'Up to ½'],[HEAT[2],'Up to ¾'],[HEAT[3],'Over ¾']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
 $('scale').innerHTML=RAMP.map((c,i)=>`<button type="button" id="pain${i}" data-p="${i}" style="${col0(i)}">${i}</button>`).join('');
 $('levels').innerHTML=LEV.map(([k,n])=>`<div role="group" aria-label="${n}"><h3>${n}</h3><div class="lev">${LN.map((t,i)=>`<button type="button" data-k="${k}" data-v="${i}">${t}</button>`).join('')}</div></div>`).join('');
 for(const k in CH)$('c-'+k).innerHTML=CH[k].map(t=>`<button type="button" data-c="${k}" data-t="${t}">${t}</button>`).join('');
@@ -138,13 +141,20 @@ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,cnt=(L,f)=>{const m={};L.forEach(e=
 const start=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-span+1).getTime()};
 const sel=()=>all().filter(e=>e.at>=start()),symOf=e=>[...LEV.filter(([k])=>e[k]>0).map(x=>x[1]),...e.sym],r1=n=>Math.round(n*10)/10;
 const bars=(R,n)=>R.length?R.slice(0,6).map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/n*100}%"></i><span>${v} of ${n}</span></div>`).join(''):'<p>None marked.</p>';
+const heat=L=>{const c=Object.fromEntries(cnt(L,e=>e.areas)),n=L.length,any=Object.keys(c).length;$('heat').parentElement.hidden=!any;if(!any)return;
+ if(hsel&&!c[hsel]&&isJ(hsel))hsel=null;
+ document.querySelectorAll('[data-h]').forEach(e=>{const a=e.dataset.h,v=c[a]||0,f=v?HEAT[Math.ceil(v/n*4)-1]:'';e.style.fill=f;if(!isJ(a))e.style.stroke=a===hsel?'':f;else e.style.display=v?'':'none';press(e,a===hsel);e.setAttribute('aria-label',NAME[a]+', '+v+' of '+n+' entries')});
+ if(hsel){const v=L.filter(e=>e.areas.includes(hsel));$('hd').textContent=v.length?`${NAME[hsel]}: marked in ${v.length} of ${n} ${n===1?'entry':'entries'}. Your overall pain averaged ${r1(avg(v.map(e=>e.pain)))} in ${v.length===1?'that entry':'those entries'}.`:`${NAME[hsel]}: not marked in this period.`}
+ else $('hd').textContent='Colour shows the share of entries where you marked that spot. Circles are joints. Tap a spot for details.'};
+const pickH=ev=>{const a=ev.target.closest?.('[data-h]')?.dataset.h;if(!a)return;hsel=hsel===a?null:a;heat(sel())};
+$('heat').addEventListener('click',pickH);$('heat').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pickH(ev)}});
 const stats=()=>{document.querySelectorAll('[data-s]').forEach(e=>press(e,span===+e.dataset.s));const L=sel();$('none').hidden=!!L.length;$('stats').hidden=!L.length;if(!L.length)return;
  const by={};L.forEach(e=>(by[day(e.at)]??=[]).push(e.pain));
  $('figs').innerHTML=[[r1(avg(L.map(e=>e.pain))),'average pain'],[Math.max(...L.map(e=>e.pain)),'worst pain'],[Object.keys(by).length,'days logged']].map(([b,t])=>`<div><b>${b}</b>${t}</div>`).join('');
  const d=new Date(start());let h='';$('d0').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  for(let i=0;i<span;i++){const a=by[day(d.getTime())];if(a){const v=avg(a);h+=`<div>${span<=14?r1(v):''}<i style="height:${Math.max(2,v*8.5)}%;background:${RAMP[Math.round(v)]}"></i></div>`}else h+='<div></div>';d.setDate(d.getDate()+1)}
  $('chart').innerHTML=h;$('chart').style.gap=span>30?'1px':'3px';$('chart').setAttribute('aria-label','Average pain per day: '+Object.entries(by).sort().map(([k,a])=>k+' '+r1(avg(a))).join(', '));
- $('topA').innerHTML=bars(cnt(L,e=>e.areas.map(a=>NAME[a])),L.length);$('topS').innerHTML=bars(cnt(L,e=>[...symOf(e),...e.trig.map(t=>'Trigger: '+t)]),L.length)};
+ heat(L);$('topA').innerHTML=bars(cnt(L,e=>e.areas.map(a=>NAME[a])),L.length);$('topS').innerHTML=bars(cnt(L,e=>[...symOf(e),...e.trig.map(t=>'Trigger: '+t)]),L.length)};
 const draw=()=>{form();hist()};
 
 const put=(id,v,ok,undo)=>{const o={...read()};if(v.del)delete o[id];else o[id]=v;
