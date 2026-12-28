@@ -33,6 +33,10 @@ Please don't post your backup files or health details in this repository. Everyt
 
 This is a personal record to share with your doctor. It does not diagnose or treat any condition. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.
 
+## Made by AI
+
+This website was designed and coded by Claude, an AI made by Anthropic, at the request of the repository owner. The text and images were also made with Claude. Anthropic does not run, review or endorse this project. No medical professional has reviewed it, and it may contain mistakes.
+
 ## Credits
 
-Built with help from Claude. The Figtree typeface is used under the SIL Open Font License (see `figtree-license.txt`).
+The Figtree typeface is used under the SIL Open Font License (see `figtree-license.txt`).
