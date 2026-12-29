@@ -42,7 +42,7 @@ This website was designed and coded by Claude, an AI made by Anthropic, at the r
 ## Sources
 
 - Pain number groups are adapted from the [US National Institutes of Health 0 to 10 scale](https://webarchive.library.unt.edu/eot2008/20090113170717/http:/painconsortium.nih.gov/pain_scales/NumericRatingScale.pdf).
-- The section on how doctors assess fibromyalgia, and the 19 muscle areas on the body map, are based on the [2016 fibromyalgia criteria](https://pmc.ncbi.nlm.nih.gov/articles/PMC10324920/table/T4).
+- The 19 muscle areas on the body map are based on the [2016 fibromyalgia criteria](https://pmc.ncbi.nlm.nih.gov/articles/PMC10324920/table/T4).
 
 ## Credits
 
