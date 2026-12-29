@@ -57,19 +57,27 @@ textarea,input[type=datetime-local]{width:100%;border:1px solid var(--line);bord
 </section>
 <div id="bar" class="band"><div class="row"><span id="msg" role="status" hidden></span><button class="main" id="save" type="button">Save entry</button><button id="undo" type="button" hidden>Undo</button><button id="cancel" type="button" hidden>Cancel</button></div></div>
 <style>
-#look{background:var(--soft)}#chart{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:2px solid var(--ink)}#chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}#chart i{display:block;border-radius:4px 4px 0 0;border:1px solid var(--line);border-bottom:0}
+#look{background:var(--soft)}.box{padding:0 14px}.box>summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;list-style:none}.box>summary::-webkit-details-marker{display:none}.box>summary::after{content:"";width:11px;height:11px;margin-right:6px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}.box[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+#nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}#nav button{padding:0;font-size:24px;line-height:1}#nav button:disabled{opacity:.35;cursor:default}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.mg small{font-size:13px}.day{padding:0;min-height:44px;border-radius:9px;font-weight:600}.day:disabled{border-color:transparent;cursor:default;opacity:.5}.day[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;background:var(--bg);color:var(--ink)}
+.yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(min-width:700px){.yg{grid-template-columns:repeat(4,minmax(0,1fr))}.mg{max-width:560px;margin:auto}}.mo{padding:8px 6px;text-align:left;display:grid;gap:6px;align-content:start}.mo:disabled{opacity:.4;cursor:default}.mo span{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.mo i{aspect-ratio:1;border-radius:2px}.mo i.e{box-shadow:inset 0 0 0 1px var(--line);opacity:.6}.mo i.x{visibility:hidden}.mo em{font-style:normal;font-size:13px}
+#ramp{height:12px;border-radius:6px;border:1px solid var(--line)}#chart{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:2px solid var(--ink)}#chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}#chart i{display:block;border-radius:4px 4px 0 0;border:1px solid var(--line);border-bottom:0}
 #heat{width:100%;max-width:440px;display:block;margin:auto}#heat .r{fill:var(--skin);stroke:var(--skin);stroke-width:3;stroke-linejoin:round;cursor:pointer}#heat .n{fill:var(--skin);opacity:.5}#heat .j{stroke:var(--ink);stroke-width:1.5;cursor:pointer}#heat text{fill:var(--ink);font-size:12px;text-anchor:middle}#heat [aria-pressed=true]{stroke:var(--ink);stroke-width:3}#heat :focus{outline:0}#heat :focus-visible{stroke:var(--go);stroke-width:4}#key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:13px;text-align:center}#key i{display:block;height:14px;border-radius:4px;border:1px solid var(--line)}#figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#figs b{display:block;font-size:32px;line-height:1.1;font-weight:800}
 .two{display:grid;gap:24px}@media(min-width:700px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.hb{display:grid;grid-template-columns:minmax(0,10em) 1fr 3.5em;gap:8px;align-items:center;margin-top:6px}.hb i{display:block;height:14px;background:var(--hot);border-radius:4px}
 </style>
-<section class="band stackd" id="look"><h2>Your pattern</h2><div class="row" id="span"></div>
+<section class="band stackd" id="look">
+<details class="box" id="calbox"><summary><h2>Calendar</h2></summary><div class="stackd"><div class="row" role="group" aria-label="Calendar view"><button type="button" id="cm">Month</button><button type="button" id="cy">Year</button></div>
+<div id="nav"><button type="button" id="prev" aria-label="Previous">‹</button><h3 id="ct" aria-live="polite"></h3><button type="button" id="next" aria-label="Next">›</button></div><div id="cal"></div>
+<div><div id="ramp" aria-hidden="true"></div><div class="row" style="justify-content:space-between;font-size:14px"><span>Less pain</span><span>Daily average</span><span>More pain</span></div></div><div id="dayp" class="stackd"></div></div></details>
+<details class="box" id="patbox"><summary><h2>Pain statistics</h2></summary><div class="stackd"><div class="row" id="span"></div>
 <p id="none">Nothing logged in this period yet. Your daily average pain will show here after your first entry.</p>
-<div id="stats" class="stackd" style="gap:24px" hidden><div id="figs"></div><div><h3>Average pain per day</h3><div id="chart" role="img"></div><div class="row" style="justify-content:space-between"><span id="d0"></span><span>Today</span></div></div>
+<div id="stats" class="stackd" style="gap:24px" hidden><div id="figs"></div><div><h3 id="chh">Average pain per day</h3><div id="chart" role="img"></div><div class="row" style="justify-content:space-between"><span id="d0"></span><span>Today</span></div></div>
 <div class="two"><div class="stackd"><h3>Where it hurts most often</h3><svg id="heat" viewBox="0 0 290 354" role="group" aria-label="Body map of how often each place was marked"></svg><div id="key"></div><p id="hd" role="status"></p></div><div class="stackd" style="align-content:start"><div><h3>Most marked areas and joints</h3><div id="topA"></div></div><div><h3>Symptoms and triggers</h3><div id="topS"></div></div></div></div>
-<div class="row"><button id="copy" type="button" class="main">Copy summary for my doctor</button><button id="csv" type="button">Download spreadsheet (CSV)</button></div><textarea id="sumtext" rows="9" readonly aria-label="Summary text" hidden></textarea></div></section>
+<div class="row"><button id="copy" type="button" class="main">Copy summary for my doctor</button><button id="csv" type="button">Download spreadsheet (CSV)</button></div><textarea id="sumtext" rows="9" readonly aria-label="Summary text" hidden></textarea></div></div></details></section>
 <style>
-#list article{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--line)}#list .p{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px}#list p{overflow-wrap:anywhere}
+.ents details{border-radius:0;padding:0;background:none;border-bottom:1px solid var(--line)}.ents summary{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;gap:12px;align-items:center;min-height:56px;padding:8px 0;list-style:none;font-weight:400}.ents summary::-webkit-details-marker{display:none}.ents summary:focus-visible{outline:3px solid var(--go)}.ents summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.ents [open] summary::after{transform:translateY(2px) rotate(225deg)}.ents .p{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px}.ents .t{line-height:1.3}.ents .t b,.ents .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ents .t b{font-weight:600}.ents .t span{font-size:14px}.ents [open] .t span{display:none}.ents .m{padding:0 0 14px 50px;display:grid;gap:4px}.ents p{overflow-wrap:anywhere}
 </style>
-<section class="band stackd"><h2>Past entries</h2><p id="state" role="status"></p><div id="list"></div><button id="more" type="button" hidden>Show older entries</button>
+<section class="band stackd"><h2>Latest entries</h2><p id="state" role="status"></p><div id="list" class="ents"></div><div class="row"><button id="more" type="button" hidden>See all in the calendar</button></div><div id="remind" class="stackd" hidden><p id="remt"></p><div class="row"><button type="button" id="remb" class="main">Save a backup</button><button type="button" id="later">Remind me later</button></div></div>
 <p>This log is a record to share with your doctor. It doesn't diagnose anything. Get medical help right away for new chest pain, trouble breathing, or sudden weakness or numbness.</p></section>
 <section class="band" style="background:var(--soft)"><div class="two">
 <div class="stackd" style="align-content:start"><h2>How doctors assess fibromyalgia</h2><p>One pain number can't show whether someone has fibromyalgia. Doctors often look at three things together:</p>
@@ -91,7 +99,7 @@ const JN={jsh:['shoulder joint',36,82,9],jel:['elbow',46,140,9],jwr:['wrist',55,
 for(const k in JN)for(const [s,t] of [['L','Left'],['R','Right']])NAME[k+s]=t+' '+JN[k][0];
 const isJ=a=>a.slice(0,-1) in JN;let joints=false;
 const blank=()=>({pain:null,areas:[],fatigue:null,unrefreshed:null,fog:null,sym:[],trig:[],help:[],sleep:null,note:'',when:'',edit:null,at0:null});
-let S=blank(),span=14,shown=20,undone=null,msgT=0,mem={},broken=false;
+let S=blank(),span=14,undone=null,msgT=0,mem={},broken=false;
 const KEY='painlog-entries';
 const read=()=>{if(broken)return mem;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return mem=o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return mem}};
 const write=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));mem=o;return true}catch{return false}};
@@ -116,7 +124,7 @@ $('key').innerHTML=[['var(--skin)','Never'],[HEAT[0],'Up to ¼'],[HEAT[1],'Up to
 $('scale').innerHTML=RAMP.map((c,i)=>`<button type="button" id="pain${i}" data-p="${i}" style="${col0(i)}">${i}</button>`).join('');
 $('levels').innerHTML=LEV.map(([k,n])=>`<div role="group" aria-label="${n}"><h3>${n}</h3><div class="lev">${LN.map((t,i)=>`<button type="button" data-k="${k}" data-v="${i}">${t}</button>`).join('')}</div></div>`).join('');
 for(const k in CH)$('c-'+k).innerHTML=CH[k].map(t=>`<button type="button" data-c="${k}" data-t="${t}">${t}</button>`).join('');
-$('span').innerHTML=[[7,'7 days'],[14,'14 days'],[30,'30 days'],[90,'90 days']].map(([n,t])=>`<button type="button" data-s="${n}">${t}</button>`).join('');
+$('span').innerHTML=[[7,'7 days'],[14,'14 days'],[30,'30 days'],[90,'90 days'],[182,'6 months'],[364,'1 year']].map(([n,t])=>`<button type="button" data-s="${n}">${t}</button>`).join('');
 
 const press=(e,on)=>e.setAttribute('aria-pressed',on);
 const form=()=>{
@@ -132,11 +140,35 @@ const form=()=>{
  $('save').textContent=S.edit?'Save changes':'Save entry';$('cancel').hidden=!S.edit;
  $('mode').textContent=S.edit?'You are editing the entry from '+nice(S.at0)+'.':'How much pain are you in? Tap a number and save. The rest is optional.'};
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+const FEW=3,opened=new Set(),rows=R=>R.map(e=>{const bits=[...LEV.filter(([k])=>e[k]>0).map(([k,n])=>n+': '+LN[e[k]].toLowerCase()),...e.sym];if(e.sleep!=null)bits.push('Slept '+e.sleep+' h');
+ const ar=e.areas.map(a=>NAME[a]).join(', '),short=[ar,...bits,e.note].filter(Boolean).join(', ')||'Pain only';
+ return `<details data-id="${esc(e.id)}"${opened.has(e.id)?' open':''}><summary><div class="p" style="${col0(e.pain)}">${e.pain}</div><div class="t"><b>${esc(nice(e.at))}</b><span>${esc(short)}</span></div></summary><div class="m">${ar?`<p>${ar}</p>`:''}${bits.length?`<p>${esc(bits.join(', '))}</p>`:''}${e.trig.length?`<p>Triggers: ${esc(e.trig.join(', '))}</p>`:''}${e.help.length?`<p>Tried: ${esc(e.help.join(', '))}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}<div class="row" style="margin-top:6px"><button type="button" data-ed="${esc(e.id)}">Edit</button><button type="button" data-del="${esc(e.id)}">Delete</button></div></div></details>`}).join('');
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset?.id)opened[d.open?'add':'delete'](d.dataset.id);else if(d.open&&d.id==='calbox')cal(all());else if(d.open&&d.id==='patbox')stats(all())},true);
+// Calendar: one month, or a year of small months
+const now=()=>new Date();let cY=now().getFullYear(),cM=now().getMonth(),cYear=false,cDay=null,first=7;
+try{const l=new Intl.Locale(navigator.language);first=(l.getWeekInfo?.()||l.weekInfo)?.firstDay||7}catch{}
+$('ramp').style.background='linear-gradient(90deg,'+RAMP.join(',')+')';
+const key=(y,m,d)=>y+'-'+p2(m+1)+'-'+p2(d),mname=(y,m,o)=>new Date(y,m,1).toLocaleDateString('en-GB',o),pl=n=>n+(n===1?' entry':' entries');
+const lead=(y,m)=>(new Date(y,m,1).getDay()-first%7+7)%7,len=(y,m)=>new Date(y,m+1,0).getDate();
+const cal=L=>{const by={},t=day(Date.now()),ty=now().getFullYear(),tm=now().getMonth();L.forEach(e=>(by[day(e.at)]??=[]).push(e.pain));
+ press($('cm'),!cYear);press($('cy'),cYear);$('ct').textContent=cYear?cY:mname(cY,cM,{month:'long',year:'numeric'});$('next').disabled=cYear?cY>=ty:cY>ty||(cY===ty&&cM>=tm);
+ if(cYear){$('cal').innerHTML='<div class="yg">'+Array.from({length:12},(_,m)=>{let h='<i class="x"></i>'.repeat(lead(cY,m)),A=[];for(let d=1;d<=len(cY,m);d++){const a=by[key(cY,m,d)];if(a)A.push(...a);h+=a?`<i style="background:${RAMP[Math.round(avg(a))]}"></i>`:'<i class="e"></i>'}
+  const fut=cY>ty||(cY===ty&&m>tm);return `<button type="button" class="mo" data-m="${m}"${fut?' disabled':''} aria-label="${mname(cY,m,{month:'long'})}, ${A.length?pl(A.length)+', average pain '+r1(avg(A)):'no entries'}"><b>${mname(cY,m,{month:'short'})}</b><span>${h}</span><em>${A.length?'Avg '+r1(avg(A)):'&nbsp;'}</em></button>`}).join('')+'</div>';$('dayp').hidden=true;return}
+ let h='';for(let i=0;i<7;i++)h+=`<small>${new Date(2023,0,1+(first%7+i)%7).toLocaleDateString('en-GB',{weekday:'short'})}</small>`;h+='<span></span>'.repeat(lead(cY,cM));
+ for(let d=1;d<=len(cY,cM);d++){const k=key(cY,cM,d),a=by[k];h+=`<button type="button" class="day" data-d="${k}" aria-pressed="${k===cDay}"${k>t?' disabled':''} style="${a?col0(Math.round(avg(a))):''}" aria-label="${d} ${mname(cY,cM,{month:'long'})}, ${a?pl(a.length)+', average pain '+r1(avg(a)):'no entries'}">${d}</button>`}
+ $('cal').innerHTML='<div class="mg">'+h+'</div>';
+ const D=cDay&&cDay.startsWith(key(cY,cM,1).slice(0,8))?L.filter(e=>day(e.at)===cDay):null;$('dayp').hidden=false;
+ if(!D){$('dayp').innerHTML='<p>Tap a day to see its entries.</p>';return}
+ const n=new Date(cDay+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),P=D.map(e=>e.pain);
+ $('dayp').innerHTML=`<div><h3>${n}</h3><p>${D.length?`${pl(D.length)}. Average pain ${r1(avg(P))}, worst ${Math.max(...P)}.`:'No entries.'}</p></div>${D.length?`<div class="ents">${rows(D)}</div>`:''}<div class="row"><button type="button" id="addd">Add an entry for this day</button></div>`};
+$('cal').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.m){cM=+b.dataset.m;cYear=false;cDay=null}else cDay=cDay===b.dataset.d?null:b.dataset.d;const k=b.dataset.d;cal(all());if(k)document.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true})});
+$('dayp').addEventListener('click',ev=>{if(ev.target.id!=='addd')return;S=blank();S.when=cDay===day(Date.now())?loc(Date.now()):cDay+'T12:00';form();scrollTo(0,0);say('Adding an entry for '+nice(new Date(S.when).getTime())+'.')});
+const step=n=>{if(cYear)cY+=n;else{const d=new Date(cY,cM+n,1);cY=d.getFullYear();cM=d.getMonth()}cDay=null;cal(all())};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cm').onclick=()=>{cYear=false;if(cY===now().getFullYear()&&cM>now().getMonth())cM=now().getMonth();cal(all())};$('cy').onclick=()=>{cYear=true;cal(all())};
 const hist=()=>{const L=all();$('same').hidden=!L.some(e=>e.areas.length);
  $('state').textContent=broken?'This browser is blocking storage, so nothing can be saved. Turn off private browsing or allow site data, then reopen the page.':L.length?'':'No entries yet. Your first one will appear here.';$('state').hidden=!$('state').textContent;bk(L);
- $('list').innerHTML=L.slice(0,shown).map(e=>{const bits=[...LEV.filter(([k])=>e[k]>0).map(([k,n])=>n+': '+LN[e[k]].toLowerCase()),...e.sym];if(e.sleep!=null)bits.push('Slept '+e.sleep+' h');
- return `<article><div class="p" style="${col0(e.pain)}">${e.pain}</div><div><h3>${esc(nice(e.at))}</h3>${e.areas.length?`<p>${e.areas.map(a=>NAME[a]).join(', ')}</p>`:''}${bits.length?`<p>${esc(bits.join(', '))}</p>`:''}${e.trig.length?`<p>Triggers: ${esc(e.trig.join(', '))}</p>`:''}${e.help.length?`<p>Tried: ${esc(e.help.join(', '))}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}<div class="row" style="margin-top:8px"><button type="button" data-ed="${esc(e.id)}">Edit</button><button type="button" data-del="${esc(e.id)}">Delete</button></div></div></article>`}).join('');
- $('more').hidden=L.length<=shown;stats(L)};
+ $('list').innerHTML=rows(L.slice(0,FEW));
+ $('more').hidden=L.length<=FEW;if($('calbox').open)cal(L);if($('patbox').open)stats(L)};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,cnt=(L,f)=>{const m={};L.forEach(e=>f(e).forEach(k=>m[k]=(m[k]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 const start=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-span+1).getTime()};
 const sel=()=>all().filter(e=>e.at>=start()),symOf=e=>[...LEV.filter(([k])=>e[k]>0).map(x=>x[1]),...e.sym],r1=n=>Math.round(n*10)/10;
@@ -151,10 +183,11 @@ $('heat').addEventListener('click',pickH);$('heat').addEventListener('keydown',e
 const stats=()=>{document.querySelectorAll('[data-s]').forEach(e=>press(e,span===+e.dataset.s));const L=sel();$('none').hidden=!!L.length;$('stats').hidden=!L.length;if(!L.length)return;
  const by={};L.forEach(e=>(by[day(e.at)]??=[]).push(e.pain));
  $('figs').innerHTML=[[r1(avg(L.map(e=>e.pain))),'average pain'],[Math.max(...L.map(e=>e.pain)),'worst pain'],[Object.keys(by).length,'days logged']].map(([b,t])=>`<div><b>${b}</b>${t}</div>`).join('');
- const d=new Date(start());let h='';$('d0').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
- for(let i=0;i<span;i++){const a=by[day(d.getTime())];if(a){const v=avg(a);h+=`<div>${span<=14?r1(v):''}<i style="height:${Math.max(2,v*8.5)}%;background:${RAMP[Math.round(v)]}"></i></div>`}else h+='<div></div>';d.setDate(d.getDate()+1)}
- $('chart').innerHTML=h;$('chart').style.gap=span>30?'1px':'3px';$('chart').setAttribute('aria-label','Average pain per day: '+Object.entries(by).sort().map(([k,a])=>k+' '+r1(avg(a))).join(', '));
- heat(L);$('topA').innerHTML=bars(cnt(L,e=>e.areas.map(a=>NAME[a])),L.length);$('topS').innerHTML=bars(cnt(L,e=>[...symOf(e),...e.trig.map(t=>'Trigger: '+t)]),L.length)};
+ const d=new Date(start()),wk=span>90,B=[];let h='';$('d0').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(wk?{year:'numeric'}:{})});
+ for(let i=0;i<span;i++){const a=by[day(d.getTime())]||[];if(wk&&i%7)B[B.length-1].push(...a);else B.push([...a]);d.setDate(d.getDate()+1)}
+ B.forEach(a=>{if(a.length){const v=avg(a);h+=`<div>${span<=14?r1(v):''}<i style="height:${Math.max(2,v*8.5)}%;background:${RAMP[Math.round(v)]}"></i></div>`}else h+='<div></div>'});
+ $('chh').textContent=wk?'Average pain per week':'Average pain per day';$('chart').innerHTML=h;$('chart').style.gap=span>14&&B.length>40?'1px':'3px';$('chart').setAttribute('aria-label',$('chh').textContent+', oldest first: '+B.map(a=>a.length?r1(avg(a)):'none').join(', '));
+  heat(L);$('topA').innerHTML=bars(cnt(L,e=>e.areas.map(a=>NAME[a])),L.length);$('topS').innerHTML=bars(cnt(L,e=>[...symOf(e),...e.trig.map(t=>'Trigger: '+t)]),L.length)};
 const draw=()=>{form();hist()};
 
 const put=(id,v,ok,undo)=>{const o={...read()};if(v.del)delete o[id];else o[id]=v;
@@ -185,7 +218,7 @@ $('save').onclick=()=>{if(S.pain==null){say('Tap a pain number first, from 0 to 
  const {when,edit,at0,...rest}=S,id=edit||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  if(put(id,{...rest,note:rest.note.trim(),at},edit?'Changes saved':'Entry saved')){S=blank();form();navigator.storage?.persist?.().catch(()=>{})}};
 $('undo').onclick=()=>{if(undone){const e=undone;undone=null;put(e.id,body(e),'Entry restored')}};
-$('more').onclick=()=>{shown+=30;hist()};
+$('more').onclick=()=>{$('calbox').open=true;cal(all());$('calbox').scrollIntoView({block:'start'})};
 const summary=()=>{const L=sel(),n=L.length,by=new Set(L.map(e=>day(e.at))).size,t=(R)=>R.slice(0,8).map(([k,v])=>`${k} (${v} of ${n})`).join(', ')||'none marked',sl=L.filter(e=>e.sleep!=null).map(e=>e.sleep);
  return [`Pain and symptom log: ${day(start())} to ${day(Date.now())}`,`${n} entries on ${by} of ${span} days`,`Pain 0 to 10: average ${r1(avg(L.map(e=>e.pain)))}, lowest ${Math.min(...L.map(e=>e.pain))}, highest ${Math.max(...L.map(e=>e.pain))}`,
  `Areas: ${t(cnt(L,e=>e.areas.filter(a=>!isJ(a)).map(a=>NAME[a])))}`,`Joints: ${t(cnt(L,e=>e.areas.filter(isJ).map(a=>NAME[a])))}`,...LEV.map(([k,nm])=>{const v=L.filter(e=>e[k]!=null);return `${nm}: ${v.length?LN.map((x,i)=>`${x.toLowerCase()} ${v.filter(e=>e[k]===i).length}`).join(', '):'not rated'}`}),
@@ -199,7 +232,10 @@ $('csv').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v
 const give=async(name,text,type)=>{const f=new File([text],name,{type});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true};
-const bk=L=>{let t=0;try{t=+localStorage.getItem('painlog-backup')||0}catch{}$('bk').textContent=!L.length?'':t?'Last backup: '+nice(t)+'.':'You have not saved a backup yet.'};
+const bk=L=>{let t=0;try{t=+localStorage.getItem('painlog-backup')||0}catch{}$('bk').textContent=!L.length?'':t?'Last backup: '+nice(t)+'.':'You have not saved a backup yet.';
+ let z=0;try{z=+localStorage.getItem('painlog-snooze')||0}catch{}const M=30*864e5,due=L.length>=5&&Date.now()>z&&(t?Date.now()-t>M&&L[0].at>t:Date.now()-L[L.length-1].at>M);
+ $('remind').hidden=!due;$('remt').textContent=t?'Your last backup was over a month ago. A new one protects your entries if you lose or change your phone.':'You have over a month of entries and no backup yet. Saving one protects them if you lose or change your phone.'};
+$('remb').onclick=()=>$('backup').click();$('later').onclick=()=>{try{localStorage.setItem('painlog-snooze',Date.now()+7*864e5)}catch{}$('remind').hidden=true};
 $('backup').onclick=async()=>{const L=all();if(!L.length)return say('There is nothing to back up yet.');
  if(await give('pain-log-backup-'+day(Date.now())+'.json',JSON.stringify({app:'pain-log',version:1,entries:Object.fromEntries(L.map(e=>[e.id,body(e)]))}),'application/json')){try{localStorage.setItem('painlog-backup',Date.now())}catch{}bk(L);say('Backup made. Check that you can find the file.')}};
 $('restore').onclick=()=>$('file').click();
@@ -215,7 +251,7 @@ $('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('inst').hidden=true;
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)hist()});
 try{localStorage.setItem('painlog-test','1');localStorage.removeItem('painlog-test')}catch{broken=true}
-try{const n=+localStorage.getItem('painlog-span');if([7,14,30,90].includes(n))span=n}catch{}
+try{const n=+localStorage.getItem('painlog-span');if([7,14,30,90,182,364].includes(n))span=n}catch{}
 draw();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

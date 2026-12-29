@@ -10,7 +10,8 @@ A free, private diary for people living with fibromyalgia. Tap a pain number, sa
 - Mark sore muscle areas and joints on a front and back body map
 - Record fatigue, unrefreshing sleep, brain fog and other symptoms
 - Note possible triggers, what you tried and how long you slept
-- See your pattern over 7, 14, 30 or 90 days, with a daily pain chart
+- Look back on a calendar, by month or by year, coloured by average pain
+- Open pain statistics for any period from 7 days to 1 year
 - See where it hurts most often on a coloured body map
 - Copy a summary for your doctor, or download a spreadsheet
 - Use it offline once it has loaded
